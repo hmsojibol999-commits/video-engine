@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>libs test</title>
+<style>
+body{margin:0;background:#101426;color:#fff;font-family:Montserrat,sans-serif;overflow:hidden}
+#title{position:fixed;left:60px;top:40px;font-size:72px;font-weight:800}
+#lot{position:fixed;left:60px;top:200px;width:360px;height:360px;background:#1b2140;border-radius:24px}
+#out{position:fixed;left:520px;top:200px;border-radius:24px}
+#wave{position:fixed;left:60px;top:600px}
+</style></head><body>
+<div id="title">Libraries work</div>
+<div id="lot"></div>
+<canvas id="out" width="640" height="360"></canvas>
+<svg id="wave" width="1160" height="90"><path id="pth" d="M10 70 Q300 -10 600 50 T1150 40" stroke="#00e5ff" fill="none" stroke-width="8" stroke-linecap="round"/></svg>
+<script src="lib/gsap-splittext.js"></script>
+<script src="lib/gsap-drawsvg.js"></script>
+<script src="lib/lottie.js"></script>
+<script src="lib/gl-transitions.js"></script>
+<script src="lib/fx-lottie.js"></script>
+<script src="lib/fx-transitions.js"></script>
+<script>
+const DURATION = 6;
+const LOTTIE = {"v":"5.7.0","fr":30,"ip":0,"op":90,"w":200,"h":200,"nm":"box","ddd":0,"assets":[],"layers":[{"ddd":0,"ind":1,"ty":4,"nm":"sq","sr":1,"ao":0,"ip":0,"op":90,"st":0,"bm":0,"ks":{"o":{"a":0,"k":100},"r":{"a":1,"k":[{"t":0,"s":[0],"i":{"x":[0.5],"y":[1]},"o":{"x":[0.5],"y":[0]}},{"t":90,"s":[360]}]},"p":{"a":1,"k":[{"t":0,"s":[40,100,0],"i":{"x":0.5,"y":1},"o":{"x":0.5,"y":0}},{"t":90,"s":[160,100,0]}]},"a":{"a":0,"k":[0,0,0]},"s":{"a":0,"k":[100,100,100]}},"shapes":[{"ty":"gr","nm":"g","it":[{"ty":"rc","d":1,"nm":"r","s":{"a":0,"k":[50,50]},"p":{"a":0,"k":[0,0]},"r":{"a":0,"k":0}},{"ty":"fl","nm":"f","c":{"a":0,"k":[1,0.45,0.35,1]},"o":{"a":0,"k":100},"r":1},{"ty":"tr","p":{"a":0,"k":[0,0]},"a":{"a":0,"k":[0,0]},"s":{"a":0,"k":[100,100]},"r":{"a":0,"k":0},"o":{"a":0,"k":100}}]}]}]};
+function scene(color, label) {
+  const c = document.createElement("canvas"); c.width = 640; c.height = 360;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 640, 360); grad.addColorStop(0, color); grad.addColorStop(1, "#101426");
+  g.fillStyle = grad; g.fillRect(0, 0, 640, 360);
+  g.fillStyle = "#fff"; g.font = "800 90px Montserrat, sans-serif"; g.textAlign = "center"; g.fillText(label, 320, 210);
+  return c;
+}
+const A = scene("#ff5252", "A"), B = scene("#448aff", "B");
+gsap.registerPlugin(SplitText, DrawSVGPlugin);
+const split = SplitText.create("#title", { type: "chars" });
+const tl = gsap.timeline({ paused: true });
+tl.from(split.chars, { opacity: 0, y: 50, stagger: 0.04, duration: 0.5 }, 0.2).from("#pth", { drawSVG: 0, duration: 2.5 }, 0.5);
+function seek(t) {
+  tl.time(t, false);
+  FX.lottie(document.getElementById("lot"), t, LOTTIE, { at: 0.5 });
+  FX.transition(document.getElementById("out"), t, A, B, { name: "crosswarp", at: 2, dur: 1.5, ease: "inOut" });
+}
+</script></body></html>

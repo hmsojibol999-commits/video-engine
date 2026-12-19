@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>characters lip sync, look, emotion test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif}
+.c{position:absolute;width:400px;height:528px}
+.t{position:absolute;width:400px;text-align:center;color:#fff;font:700 30px Inter,sans-serif}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-characters.js"></script>
+<script>
+const DURATION = 6;
+const mk = (id, x, y, label) => {
+  const d = document.createElement('div'); d.className = 'c'; d.id = id; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
+  const l = document.createElement('div'); l.className = 't'; l.style.left = x + 'px'; l.style.top = (y + 540) + 'px'; l.textContent = label; document.body.appendChild(l);
+  return d;
+};
+const boy = mk('boy', 60, 120, 'boy: words 0.3-2.0, happy 0-2.2'), girl = mk('girl', 620, 120, 'girl: words 2.4-4.2, tender 2.3-3.6, sad 4.2-5.6'), man = mk('man', 340, 820, 'man: angry 0.5-2.5, scared 3-5');
+const BW = [[0.3, 0.7, 'Hello'], [0.8, 1.1, 'how'], [1.15, 1.45, 'are'], [1.5, 2.0, 'you today']];
+const GW = [[2.4, 2.8, 'Fine'], [2.9, 3.4, 'thank you'], [3.5, 4.2, 'wonderful']];
+function seek(t) {
+  FX.character(boy, t, { who: 'boy', pop: 0, words: BW, emo: [[0, 2.2, 'happy']], keys: [{ t: 0, pose: 'talk', expr: 'neutral', look: '#girl' }] });
+  FX.character(girl, t, { who: 'girl', flip: true, pop: 0, words: GW, emo: [[2.3, 3.6, 'tender'], [4.2, 5.6, 'sad']], keys: [{ t: 0, pose: 'idle', expr: 'neutral', look: '#boy' }, { t: 2.3, pose: 'talk', expr: 'neutral', look: '#boy' }] });
+  FX.character(man, t, { who: 'man', pop: 0, emo: [[0.5, 2.5, 'angry'], [3, 5, 'scared']], keys: [{ t: 0, pose: 'idle', expr: 'neutral', look: '#boy' }, { t: 3, pose: 'idle', expr: 'neutral', look: '#girl' }] });
+}
+seek(0);
+</script></body></html>

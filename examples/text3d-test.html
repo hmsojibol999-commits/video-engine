@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>FX text3d test</title>
+<style>
+body{margin:0;background:radial-gradient(circle at 50% 40%,#1e293b,#020617);overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif;color:#fff}
+.h{position:absolute;left:0;width:1080px;height:420px}
+</style></head><body>
+<div class="h" id="h1" style="top:260px"></div>
+<div class="h" id="h2" style="top:760px"></div>
+<div class="h" id="h3" style="top:1260px"></div>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-text3d.js"></script>
+<script>
+const DURATION = 10;
+const H = ['h1', 'h2', 'h3'].map((i) => document.getElementById(i));
+function seek(t) {
+  FX.text3d(H[0], t, { text: 'HELLO', at: 0.3, dur: 1.4, size: 230, depth: 80, layers: 30, color: '#ffffff', side: '#2563eb' });
+  FX.text3d(H[1], t, { text: '3D TEXT', at: 2.2, dur: 1.4, from: 85, size: 170, depth: 60, layers: 26, color: '#fde047', sway: 18, period: 3 });
+  FX.text3d(H[2], t, { text: 'SEEK', at: 4.2, dur: 1.2, from: -60, size: 250, depth: 120, layers: 40, color: '#f472b6', side: '#9d174d', tilt: 14 });
+}
+seek(0);
+</script></body></html>

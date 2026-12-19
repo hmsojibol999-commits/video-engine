@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+cache/
+jobs/
+output/
+out/
+.wrangler/
+.dev.vars
+cloudflare-env.d.ts
+__pycache__/

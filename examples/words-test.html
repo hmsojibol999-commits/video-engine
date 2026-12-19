@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>FX words test</title>
+<style>
+body{margin:0;background:#0f172a;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif;color:#fff}
+#cap{position:absolute;left:60px;top:760px;width:960px;text-align:center;font:900 120px Inter,sans-serif;line-height:1.15}
+#hit{position:absolute;left:0;top:260px;width:1080px;text-align:center;font:900 200px Inter,sans-serif;color:#fde047;opacity:0}
+#cur{position:absolute;left:0;top:1400px;width:1080px;text-align:center;font:700 64px Inter,sans-serif;color:#38bdf8}
+</style></head><body>
+<div id="hit">NEVER!</div>
+<div id="cap"></div>
+<div id="cur"></div>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-words.js"></script>
+<script>
+const DURATION = 8;
+const cap = document.getElementById('cap'), hit = document.getElementById('hit'), cur = document.getElementById('cur');
+function seek(t) {
+  const W = FX.words(0, 1);
+  if (W.length) FX.kinetic(cap, t, W, { per: 3 });
+  const tn = FX.words.time('never', { fallback: 99 });
+  hit.style.opacity = t >= tn ? Math.max(0, 1 - (t - tn) * 2.5) : 0;
+  const r = FX.words.at(t);
+  cur.textContent = r ? (r.speaking ? '> ' : '  ') + r.word.text + '  ' + r.word.start.toFixed(2) + 's' : '';
+}
+seek(0);
+</script></body></html>

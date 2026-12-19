@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>characters age and props test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif}
+.c{position:absolute;width:200px;height:264px}
+.t{position:absolute;width:200px;text-align:center;color:#fff;font:700 22px Inter,sans-serif}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-characters.js"></script>
+<script>
+const DURATION = 6;
+const WHO = ['boy','girl','man','woman'];
+const items = [];
+WHO.forEach((w) => ['adult','child','elder'].forEach((a) => items.push({ label: w + ' ' + a, who: w, age: a, pose: 'idle', expr: 'happy' })));
+[['phone','talk','man','adult'],['book','idle','girl','child'],['bag','idle','woman','adult'],['cup','talk','man','elder'],['laptop','sit','boy','adult'],['bag','walk','girl','child'],['cup','idle','woman','elder']]
+  .forEach(([pr, po, w, a]) => items.push({ label: pr + ' ' + a, who: w, age: a, pose: po, expr: 'happy', prop: pr }));
+items.forEach((it, n) => {
+  const col = n % 5, row = Math.floor(n / 5), x = 20 + col * 208, y = 20 + row * 305;
+  const d = document.createElement('div'); d.className = 'c'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
+  const l = document.createElement('div'); l.className = 't'; l.style.left = x + 'px'; l.style.top = (y + 266) + 'px'; l.textContent = it.label; document.body.appendChild(l);
+  it.el = d;
+});
+function seek(t) {
+  items.forEach((it) => FX.character(it.el, t, { who: it.who, age: it.age, prop: it.prop, pop: 0, keys: [{ t: 0, pose: it.pose, expr: it.expr }] }));
+}
+seek(0);
+</script></body></html>

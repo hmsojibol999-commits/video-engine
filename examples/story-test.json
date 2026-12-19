@@ -1,0 +1,19 @@
+{
+  "html_file": "examples/story-test.html",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "engine": "edge",
+  "voice": "en-US-AriaNeural",
+  "music": "sad",
+  "music_volume": 0.2,
+  "voiceover": [
+    {"text": "Every evening, Grandpa read me a story.", "speaker": "girl", "style": "tender", "start": 1.0},
+    {"text": "Tonight, the rain is loud, and his chair is empty.", "speaker": "girl", "style": "sad", "pause": 1.0},
+    {"text": "I miss his voice so much.", "speaker": "girl", "style": "sad:1.4", "pause": 1.4},
+    {"text": "Then I found his note under my pillow.", "speaker": "girl", "style": "tender", "pause": 1.4},
+    {"text": "It said: Be brave, little star.", "speaker": "girl", "style": "tender", "pause": 0.7},
+    {"text": "Morning came, and I began to read.", "speaker": "girl", "style": "happy:0.8", "pause": 1.4},
+    {"text": "Stories never leave us.", "speaker": "girl", "style": "serious", "pause": 1.2}
+  ]
+}

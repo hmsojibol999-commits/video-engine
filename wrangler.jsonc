@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "video-generator",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-10",
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "IMAGES", "class_name": "ImageStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ImageStore"] }, { "tag": "v2", "new_sqlite_classes": ["LiveHub"] }, { "tag": "v3", "deleted_classes": ["LiveHub"] }],
+  "vars": {
+    "GH_OWNER": "hmsojibol999-commits",
+    "GH_REPO": "control-center",
+    "GH_WORKFLOW_FILE": "render-video.yml",
+    "GH_REF": "main"
+  }
+}

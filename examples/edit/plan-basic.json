@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "size": [540, 960],
+  "fps": 30,
+  "media": {"a": "clip1.mp4", "p": "photo.jpg", "s": "silent.mp4"},
+  "clips": [
+    {"src": "a", "in": 1.0, "out": 6.0, "zoom": [1.0, 1.2], "focus": [0.5, 0.4]},
+    {"src": "p", "dur": 3.0, "motion": "kenburns", "trans": {"type": "slideleft", "dur": 0.5}},
+    {"src": "s", "in": 0.0, "out": 4.0, "speed": 2.0, "trans": {"type": "circleopen", "dur": 0.4}}
+  ],
+  "grade": {"saturation": 1.15, "contrast": 1.05},
+  "texts": [
+    {"at": 0.5, "dur": 2.0, "text": "Hello editor", "pos": "bottom"},
+    {"at": 5.0, "dur": 2.0, "text": "আমি আজ ঢাকায় যাচ্ছি", "pos": "center", "size": 48}
+  ]
+}

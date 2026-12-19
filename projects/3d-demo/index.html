@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D demo</title>
+<style>body{margin:0;background:#101828;overflow:hidden}canvas{display:block;touch-action:none}p{position:fixed;left:12px;bottom:8px;margin:0;color:#f8fafc;font:14px system-ui}</style>
+<p>Drag to rotate, pinch to zoom</p>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(4, 3, 6);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.3, 1, 0);
+controls.update();
+const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+sun.position.set(3, 5, 4);
+scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x334155, 1));
+const draw = () => renderer.render(scene, camera);
+controls.addEventListener("change", draw);
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); draw(); });
+new GLTFLoader().load("model.glb", (gltf) => { scene.add(gltf.scene); draw(); });
+</script>

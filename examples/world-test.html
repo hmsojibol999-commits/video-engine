@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>world test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif}
+.w{position:absolute;width:330px;height:587px}
+.t{position:absolute;width:330px;text-align:center;color:#fff;font:700 22px Inter,sans-serif}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-world.js"></script>
+<script>
+const DURATION = 8;
+const items = [
+  { label: 'room day', o: { place: 'room' } },
+  { label: 'classroom day', o: { place: 'classroom' } },
+  { label: 'street day + car', o: { place: 'street' } },
+  { label: 'office day', o: { place: 'office' } },
+  { label: 'park day', o: { place: 'park' } },
+  { label: 'park sunrise 8 s', o: { place: 'park', time: 'sunrise', dur: 8 } },
+  { label: 'street night rain', o: { place: 'street', time: 'night', weather: 'rain' } },
+  { label: 'room night', o: { place: 'room', time: 'night' } },
+  { label: 'park snow', o: { place: 'park', weather: 'snow' } },
+];
+// 3 columns x 3 rows: x = 20, 372, 724 (right edge 1054); y = 10, 640, 1270 (bottom 1857), labels 22 px under each cell
+items.forEach((it, n) => {
+  const col = n % 3, row = Math.floor(n / 3), x = 20 + col * 352, y = 10 + row * 630;
+  const d = document.createElement('div'); d.className = 'w'; d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
+  const l = document.createElement('div'); l.className = 't'; l.style.left = x + 'px'; l.style.top = (y + 592) + 'px'; l.textContent = it.label; document.body.appendChild(l);
+  it.el = d;
+});
+function seek(t) { items.forEach((it) => FX.world(it.el, t, it.o)); }
+seek(0);
+</script></body></html>

@@ -1,0 +1,42 @@
+{
+  "name": "docuvideo-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile-operated documentary video generator: Pixabay-only stock footage; Cloudflare remote MCP gateway dispatches renders to GitHub Actions.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p src/remotion/tsconfig.json && tsc -p cloudflare/tsconfig.json",
+    "prepare": "npm run build",
+    "start": "node dist/index.js",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "sample": "node scripts/run-sample.mjs",
+    "test": "node --test dist/__tests__/fx-pixel.test.js dist/__tests__/run-times.test.js dist/__tests__/numbers.test.js dist/__tests__/analyze-flow.test.js dist/__tests__/spec.test.js dist/__tests__/cache.test.js dist/__tests__/footage.test.js dist/__tests__/guard.test.js dist/__tests__/budget.test.js dist/__tests__/gateway.test.js dist/__tests__/transcript.test.js dist/__tests__/compare.test.js dist/__tests__/analyze-compare.test.js dist/__tests__/analyze-timeline.test.js dist/__tests__/edit-flow.test.js dist/__tests__/level-audio.test.js dist/__tests__/skills.test.js dist/__tests__/words-over-sounds.test.js dist/__tests__/fx-camera.test.js dist/__tests__/fx-cut.test.js dist/__tests__/fx-diagram.test.js dist/__tests__/fx-light.test.js dist/__tests__/fx-motion.test.js dist/__tests__/fx-text3d.test.js dist/__tests__/fx-time.test.js dist/__tests__/fx-type.test.js dist/__tests__/fx-words.test.js dist/__tests__/job-guard.test.js dist/__tests__/release-view.test.js",
+    "render:workflow": "node scripts/run-workflow-job.mjs",
+    "deploy:worker": "wrangler deploy",
+    "dev:worker": "wrangler dev",
+    "worker:types": "wrangler types cloudflare-env.d.ts",
+    "worker:check": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@remotion/bundler": "4.0.300",
+    "@remotion/install-whisper-cpp": "4.0.300",
+    "@remotion/renderer": "4.0.300",
+    "remotion": "4.0.300",
+    "kokoro-js": "^1.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3",
+    "wrangler": "4.172.1"
+  }
+}

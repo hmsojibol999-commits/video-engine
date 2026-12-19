@@ -1,0 +1,103 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>acceptance story: the empty chair</title>
+<style>
+body{margin:0;background:#05060f;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,'Noto Sans',sans-serif}
+.fill{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.p{position:absolute;width:560px;height:740px;top:590px}
+#cap{position:absolute;left:80px;width:920px;top:1360px;height:240px}
+.cl{position:absolute;left:0;top:0;width:920px;text-align:center;color:#fff;font:800 68px/1.22 Inter,'Noto Sans',sans-serif;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+.cl span{display:inline-block;margin:0 .14em}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-characters.js"></script>
+<script src="lib/fx-world.js"></script>
+<script src="lib/fx-camera.js"></script>
+<script src="lib/fx-time.js"></script>
+<script>
+const DURATION = 30;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ramp = (t, at, dur) => clamp((t - at) / dur);
+const V = (window.VOICE && window.VOICE.length >= 7) ? window.VOICE : [0, 1, 2, 3, 4, 5, 6].map((i) => ({ start: 1 + i * 3.8, end: 4 + i * 3.8, text: '', words: [] }));
+const S = (i) => V[i].start, E = (i) => V[i].end;
+const TURN = S(5) - 0.3;
+const chairAt = (V[1].words && V[1].words[7]) ? V[1].words[7].start : S(1) + 2.4; // the word 'chair' // morning begins
+
+// layers: stage > sad grade > happy grade > camera > world, grandpa, girl
+const stage = document.createElement('div'); stage.className = 'fill'; document.body.appendChild(stage);
+const gSad = document.createElement('div'); gSad.className = 'fill'; stage.appendChild(gSad);
+const gHappy = document.createElement('div'); gHappy.className = 'fill'; gSad.appendChild(gHappy);
+const cam = document.createElement('div'); cam.className = 'fill'; gHappy.appendChild(cam);
+const world = document.createElement('div'); world.className = 'fill'; cam.appendChild(world);
+const gpaWrap = document.createElement('div'); gpaWrap.className = 'p'; gpaWrap.style.left = '440px'; cam.appendChild(gpaWrap);
+const gpa = document.createElement('div'); gpa.id = 'gpa'; gpa.style.cssText = 'position:absolute;inset:0'; gpaWrap.appendChild(gpa);
+const girl = document.createElement('div'); girl.id = 'girl'; girl.className = 'p'; girl.style.left = '60px'; cam.appendChild(girl);
+const fade = document.createElement('div'); fade.className = 'fill'; fade.style.cssText += ';background:#000;opacity:0;pointer-events:none'; document.body.appendChild(fade);
+
+// captions: each word shows at its spoken time (VOICE word times)
+const cap = document.createElement('div'); cap.id = 'cap'; document.body.appendChild(cap);
+const lines = V.map((v) => {
+  const d = document.createElement('div'); d.className = 'cl'; d.style.display = 'none';
+  const ws = (v.words && v.words.length ? v.words : v.text.split(' ').map((w, k) => ({ text: w, start: v.start + k * 0.3, end: v.start + k * 0.3 + 0.25 })));
+  const spans = ws.map((w) => { const s = document.createElement('span'); s.textContent = w.text; d.appendChild(s); return { s, at: w.start }; });
+  cap.appendChild(d);
+  return { d, spans };
+});
+
+// girl lip sync from all voice words; she narrates
+const WORDS = [];
+V.forEach((v) => (v.words || []).forEach((w) => WORDS.push([w.start, w.end, w.text])));
+const noteAt = (V[4].words && V[4].words[2]) ? V[4].words[2].start : S(4) + 0.8; // the word 'Be'
+const girlKeys = [
+  { t: 0, pose: 'idle', expr: 'happy', look: '#gpa' },
+  { t: S(0), pose: 'talk', expr: 'happy', look: '#gpa' },
+  { t: S(1), pose: 'idle', expr: 'sad', look: 0 },
+  { t: S(2), pose: 'think', expr: 'cry', look: 0 },
+  { t: S(3), pose: 'talk', expr: 'surprised', look: 0, prop: 'book' },
+  { t: noteAt, pose: 'talk', expr: 'love', look: 0 },
+  { t: S(5), pose: 'talk', expr: 'happy', look: 0 },
+  { t: S(6), pose: 'idle', expr: 'proud', look: 0 },
+  { t: E(6) + 0.5, pose: 'wave', expr: 'happy', look: 0 },
+];
+
+// sounds from voice times (sound review is a separate project)
+window.SFX = [
+  { at: S(1) + 0.1, name: 'sigh', volume: 0.5 },
+  { at: S(2) + 0.2, name: 'sad_sting', volume: 0.4 },
+  { at: S(5) - 0.2, name: 'pop', volume: 0.3 },
+];
+
+const SEGS = [{ at: S(2) + 0.6, dur: 1.5, rate: 0.35, recover: 1.5 }]; // slow-mo only on the peak line
+const CAMO = {
+  hand: 0.22,
+  moments: [
+    { at: S(2), dur: 2.5, to: 1.3, x: 28, y: 44, hold: false, stay: 1.6, back: 1.8 },
+    { at: S(4), dur: 2, to: 1.12, x: 40, y: 46, hold: false, stay: 1.0, back: 1.5 },
+    { at: S(6), dur: 6.5, to: 1.1, x: 30, y: 46 },
+  ],
+};
+
+function seek(t) {
+  const s = FX.timewarp(t, SEGS); // scene time for world and camera; voice, captions, faces keep real t
+  const before = t < TURN;
+  FX.world(world, s, before
+    ? { place: 'room', time: 'sunset', at: 0.5, dur: Math.max(2, S(2) - 0.5), weather: 'rain', weatherAt: S(1) - 0.3 }
+    : { place: 'room', time: 'sunrise', at: TURN, dur: 5, weather: 'none' });
+  FX.character(gpa, t, { who: 'man', age: 'elder', glasses: true, flip: true, pop: 0, prop: 'book',
+    keys: [{ t: 0, pose: 'explain', expr: 'happy', look: '#girl' }, { t: S(1), pose: 'idle', expr: 'tender', look: '#girl' }] });
+  gpaWrap.style.opacity = String(1 - ramp(t, chairAt, 1.6));
+  FX.character(girl, t, { who: 'girl', age: 'child', pop: 0, words: WORDS, keys: girlKeys });
+  FX.grade(gSad, t, { look: 'faded', at: 0, dur: 0.01, amount: clamp(ramp(t, S(1) - 0.2, 1.2) * (1 - ramp(t, TURN, 1.2)) * 0.9) });
+  FX.grade(gHappy, t, { look: 'happy', at: TURN, dur: 1.5 });
+  FX.cam(cam, s, CAMO);
+  lines.forEach((l, i) => {
+    const on = t >= S(i) - 0.05 && t <= E(i) + 0.7;
+    l.d.style.display = on ? 'block' : 'none';
+    if (on) {
+      l.spans.forEach((w) => { w.s.style.opacity = String(ramp(t, w.at, 0.12)); });
+      l.d.style.opacity = String(1 - ramp(t, E(i) + 0.3, 0.4));
+    }
+  });
+  fade.style.opacity = String(ramp(t, DURATION - 1.4, 1.2));
+}
+seek(0);
+</script></body></html>

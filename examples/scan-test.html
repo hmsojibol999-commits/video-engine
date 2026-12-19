@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>scan test</title>
+<style>body{margin:0;width:540px;height:960px;overflow:hidden;position:relative;background:#14172b}#sq{position:absolute;width:120px;height:120px;background:#2fe08a;top:400px}#fl{position:absolute;left:0;top:0;width:540px;height:960px;background:#fff;opacity:0}</style></head><body>
+<div id="sq"></div><div id="fl"></div>
+<script>
+/* Test for the preview motion scan: a white flash at 1.95-2.15 s, a moving square 0-1 s, a still picture 3-8 s. */
+const DURATION = 8;
+function seek(t) {
+  document.getElementById('sq').style.left = (50 + 350 * Math.min(1, t)) + 'px';
+  document.getElementById('fl').style.opacity = (t >= 1.95 && t < 2.15) ? 1 : 0;
+}
+seek(0);
+</script></body></html>

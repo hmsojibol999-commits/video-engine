@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>FX.type test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif;color:#fff}
+.row{position:absolute;left:0;width:1080px;text-align:center}
+.lb{font:600 28px Inter,sans-serif;color:#8d93b8}
+.tx{font:900 110px Inter,sans-serif;display:inline-block}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-type.js"></script>
+<script>
+const DURATION = 6;
+const rows = [
+  ['gradient', 'Sunrise'],
+  ['outline', 'Outline'],
+  ['track', 'Tracking'],
+  ['sheen', 'Sheen'],
+  ['typewriter', 'Typewriter'],
+  ['mark', 'Highlight'],
+  ['mask', 'Mask swipe']
+];
+const els = {};
+rows.forEach(([k, s], i) => {
+  const r = document.createElement('div');
+  r.className = 'row';
+  r.style.top = (60 + i * 260) + 'px';
+  r.innerHTML = '<div class="lb">' + k + '</div><div><span class="tx"></span></div>';
+  r.querySelector('.tx').textContent = s;
+  document.body.appendChild(r);
+  els[k] = r.querySelector('.tx');
+});
+function seek(t) {
+  FX.type(els.gradient, t, { style: 'gradient', at: 0.3, dur: 0.6 });
+  FX.type(els.outline, t, { style: 'outline', at: 0.3, dur: 1, stroke: 4, color: '#fff' });
+  FX.type(els.track, t, { style: 'track', at: 0.3, dur: 1.2 });
+  FX.type(els.sheen, t, { style: 'sheen', at: 0.3, color: '#ffd166' });
+  FX.typewriter(els.typewriter, t, 'Typewriter', { at: 0.3, cps: 8 });
+  FX.mark(els.mark, t, { at: 0.3, dur: 0.8 });
+  FX.maskReveal(els.mask, t, { at: 0.3, dur: 0.8, dir: 'left' });
+}
+seek(0);
+</script></body></html>

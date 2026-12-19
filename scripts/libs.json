@@ -1,0 +1,11 @@
+{
+  "gsap-splittext": "gsap/dist/SplitText.min.js",
+  "gsap-morphsvg": "gsap/dist/MorphSVGPlugin.min.js",
+  "gsap-drawsvg": "gsap/dist/DrawSVGPlugin.min.js",
+  "gsap-motionpath": "gsap/dist/MotionPathPlugin.min.js",
+  "gsap-flip": "gsap/dist/Flip.min.js",
+  "gsap-customease": "gsap/dist/CustomEase.min.js",
+  "gsap-text": "gsap/dist/TextPlugin.min.js",
+  "lottie": "lottie-web/build/player/lottie.min.js",
+  "gl-transitions": "gl-transitions/gl-transitions.js"
+}

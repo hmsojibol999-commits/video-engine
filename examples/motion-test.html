@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>FX motion test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif;color:#fff}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#n{position:absolute;left:0;width:1080px;top:60px;text-align:center;font:900 140px Inter,sans-serif;color:#ffd166}
+</style></head><body>
+<div id="c"></div><div id="n"></div>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-motion.js"></script>
+<script>
+const DURATION = 8;
+const c = document.getElementById('c');
+function seek(t) {
+  FX.arrow(c, t, { id: 'a1', from: [140, 520], to: [900, 420], bend: 90, at: 0.5, dur: 1 });
+  FX.arrow(c, t, { id: 'a2', from: [900, 640], to: [200, 760], bend: -90, at: 1.2, dur: 1, color: '#ff5e62' });
+  FX.callout(c, t, { id: 'k1', x: 540, y: 1000, tx: 760, ty: 900, text: 'Key point', at: 2.2 });
+  FX.timeline(c, t, { items: ['2019', '2020', '2021', '2022'], x: 140, y: 1300, len: 800, at: 3.5, dur: 2.5 });
+  FX.timeline(c, t, { id: 'v', dir: 'v', items: ['Plan', 'Build', 'Ship'], x: 300, y: 1450, len: 340, at: 4, dur: 2, color: '#5ee0c1' });
+  FX.counter(document.getElementById('n'), t, { at: 0.5, dur: 4, to: 100, suffix: '%' });
+}
+seek(0);
+</script></body></html>

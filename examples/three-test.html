@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Three.js test</title>
+<style>body{margin:0;background:#101828}canvas{display:block}</style>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.z = 6;
+const cube = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+cube.rotation.set(0.5, 0.7, 0);
+const light = new THREE.DirectionalLight(0xffffff, 3);
+light.position.set(2, 3, 4);
+scene.add(cube, light, new THREE.AmbientLight(0xffffff, 0.4));
+renderer.render(scene, camera);
+</script>

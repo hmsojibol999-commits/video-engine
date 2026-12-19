@@ -1,0 +1,23 @@
+{
+  "note": "Which skill types each repo uses. Types: core (every project), video, app, game. Classified 2026-12-19 from file lists only (not run, not verified). Sajib can correct any line. 'checks' = how to verify with run_command (repo=<name>, ref=dev).",
+  "active": { "repo": "control-center", "phase": "setup: skills split + onboarding (Syrvexa-Core fixes come after)" },
+  "onboarded": "all 15 repos have .github/workflows/claude-exec.yml on main and a dev branch (2026-12-19)",
+  "repos": {
+    "control-center": { "types": ["core", "video"], "role": "engine: MCP Worker, tools, skills, project state", "checks": "check tool (npm typecheck+build+test)" },
+    "Syrvexa-Core": { "types": ["core", "app"], "role": "FastAPI/Mongo/Telegram SaaS; Render is OFF (Sajib 12-19), no live hosting", "checks": "run_command setup python: pytest (dev: 142 pass, 47 fixture errors, 1 fail)" },
+    "Syrvexa-Text-Tools-Bot": { "types": ["core", "app"], "role": "Python Telegram bot (app/ai, app/bot)", "checks": "run_command setup python: pytest if tests exist (not verified)" },
+    "Syrvexa-Movie-series-Downloader-Bot": { "types": ["core", "app"], "role": "Python Telegram bot (handlers, keyboards, middlewares)", "checks": "python syntax/import check; no tests seen" },
+    "e_commerce_website": { "types": ["core", "app"], "role": "Python web app (app/main.py, static admin/storefront), Dockerfile + Procfile", "checks": "run_command setup python: install requirements, start app, curl (not verified)" },
+    "ultimate_engine-": { "types": ["core", "app"], "role": "React/TypeScript PWA (Vite style), handoff/ docs", "checks": "run_command setup node: npm ci, build, lint (not verified)" },
+    "lockdot": { "types": ["core", "app"], "role": "Android app, Java + Gradle", "checks": "build by repo android.yml; read via gh_runs (not verified)" },
+    "Fusiondrop": { "types": ["core", "app"], "role": "Android app, Kotlin + Gradle (Wi-Fi Direct file transfer)", "checks": "build by repo build.yml; read via gh_runs (not verified)" },
+    "auto-click-app": { "types": ["core", "app"], "role": "Android app, Kotlin (accessibility workflow runner, StepFlow)", "checks": "build by repo android.yml; read via gh_runs (not verified)" },
+    "reminder_app": { "types": ["core", "app"], "role": "RemindMe, Flutter + Android Kotlin", "checks": "build by repo build-apk.yml; read via gh_runs (not verified)" },
+    "my_music_player": { "types": ["core", "app"], "role": "Flutter music player", "checks": "build by repo build.yml; read via gh_runs (not verified)" },
+    "cover-stock": { "types": ["core", "app"], "role": "Flutter app with JSON catalogs (compatibility, model)", "checks": "build by repo build.yml; flutter test in tests/ (not verified)" },
+    "NovaArena": { "types": ["core", "game"], "role": "Godot game, Android export", "checks": "python scripts/verify_project.py; export by repo android.yml (not verified)" },
+    "english_short_video_maker": { "types": ["core", "video"], "role": "short-video pipeline: config.yaml, GitHub workflows, docs/ web UI", "checks": "repo ci.yml; read via gh_runs (not verified)" },
+    "Offline-llm-test": { "types": ["core"], "role": "empty (README only); idea: offline local model test", "checks": "none yet" }
+  },
+  "unclassified": []
+}

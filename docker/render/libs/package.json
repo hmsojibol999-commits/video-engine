@@ -1,0 +1,10 @@
+{
+  "name": "docuvideo-render-libs",
+  "private": true,
+  "description": "Exact pinned libraries served to the render page as lib/<name>.js (map: scripts/libs.json). Change a version on purpose: pick one at least 14 days old and check its license first. See TOOLBOX_ARCHITECTURE.md.",
+  "dependencies": {
+    "gsap": "3.15.1",
+    "lottie-web": "5.13.0",
+    "gl-transitions": "3.4.0"
+  }
+}
