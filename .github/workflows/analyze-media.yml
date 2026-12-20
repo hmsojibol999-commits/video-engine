@@ -1,0 +1,109 @@
+name: Analyze media
+run-name: Analyze ${{ inputs.job_id }}
+
+# Started by the MCP tool analyze_media. Reads a finished render (release docuvideo-<id>) or an https file.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      payload:
+        description: JSON request (source, mode, start, end). No secrets.
+        required: true
+        type: string
+      ref:
+        description: Branch with the analysis scripts
+        required: false
+        default: dev
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  image:
+    name: Check render image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+      image: ${{ steps.check.outputs.image }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          TAG=latest; [ "$GITHUB_REF_NAME" = main ] || TAG=dev
+          IMAGE="ghcr.io/$OWNER/docuvideo-render:$TAG"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin > /dev/null 2>&1 || true
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+  analyze:
+    name: Analyze
+    needs: image
+    container: ${{ needs.image.outputs.ok == 'true' && fromJSON(format('{{"image":"{0}","credentials":{{"username":"{1}","password":"{2}"}}}}', needs.image.outputs.image, github.actor, github.token)) || null }}
+    env:
+      PREBUILT: ${{ needs.image.outputs.ok }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-render
+        with:
+          ffmpeg: "true"
+          browser: "false"
+      - name: Install analysis packages
+        env:
+          ANALYZE_PAYLOAD: ${{ inputs.payload }}
+        run: |
+          NEEDS=$(python -c 'import json,os;p=json.loads(os.environ["ANALYZE_PAYLOAD"]);m=p.get("mode","measure");print("ear" if m=="ear" and p.get("models") else "torch" if m=="second" else "whisper" if m in ("fallback","compare") or p.get("source",{}).get("fixture") else "none")')
+          pip install -q numpy ai-edge-litert
+          if [ "$NEEDS" = "whisper" ]; then pip install -q faster-whisper edge-tts; fi
+          if [ "$NEEDS" = "ear" ]; then pip install -q torch torchaudio funasr --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple; fi
+          if [ "$NEEDS" = "torch" ]; then pip install -q torch transformers --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple; fi
+      - name: Analyze
+        env:
+          ANALYZE_PAYLOAD: ${{ inputs.payload }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/analyze_job.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: analysis
+          path: out/
+          retention-days: 1
+
+  publish:
+    name: Publish
+    needs: analyze
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: analysis
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JOB_ID: ${{ inputs.job_id }}
+          RESULT: ${{ needs.analyze.result }}
+        run: |
+          set -euo pipefail
+          [[ "$JOB_ID" =~ ^[a-f0-9]{32}$ ]] || exit 1
+          mkdir -p out
+          if [ -f out/error.txt ]; then NOTES=out/error.txt; elif [ -f out/report.txt ]; then NOTES=out/report.txt; else echo "analysis $RESULT" > out/notes.txt; NOTES=out/notes.txt; fi
+          gh release list --limit 100 --json tagName,createdAt --jq '.[] | select(.tagName | startswith("analyze-")) | select(.createdAt < (now - 3600 | todate)) | .tagName' | xargs -r -n1 gh release delete --cleanup-tag -y
+          FILES=(); for f in out/*; do [ -f "$f" ] && [ "$f" != "$NOTES" ] && FILES+=("$f"); done
+          gh release create "analyze-$JOB_ID" "${FILES[@]}" --prerelease --title "Analyze $JOB_ID" --notes-file "$NOTES" --target "$GITHUB_SHA"

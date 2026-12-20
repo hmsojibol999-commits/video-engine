@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>FX cut test</title>
+<style>
+body{margin:0;background:#000;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif;color:#fff}
+.s{position:absolute;left:0;top:0;width:1080px;height:1920px;display:flex;align-items:center;justify-content:center;font:900 220px Inter,sans-serif}
+</style></head><body>
+<div class="s" id="s1" style="background:#e63946">ONE</div>
+<div class="s" id="s2" style="background:#2a9d8f">TWO</div>
+<div class="s" id="s3" style="background:#457b9d">THREE</div>
+<div class="s" id="s4" style="background:#f4a261;color:#14172b">FOUR</div>
+<div class="s" id="s5" style="background:#6a4c93">FIVE</div>
+<div class="s" id="s6" style="background:#264653">SIX</div>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-cut.js"></script>
+<script>
+const DURATION = 10;
+const S = [1, 2, 3, 4, 5, 6].map((i) => document.getElementById('s' + i));
+const K = [{ kind: 'circle', x: 540, y: 960 }, { kind: 'push', dir: 'left' }, { kind: 'zoom' }, { kind: 'flash' }, { kind: 'glitch' }];
+function seek(t) {
+  // one cut is active at a time: hide every scene, then let FX.cut show its pair (a scene is a and b of neighbours, so never run two cuts)
+  const i = Math.max(-1, Math.min(4, Math.floor((t - 1) / 1.8)));
+  S.forEach((el, j) => { el.style.zIndex = j + 1; el.style.visibility = 'hidden'; el.style.transform = ''; el.style.filter = ''; el.style.clipPath = ''; el.style.opacity = 1; });
+  if (i < 0) { S[0].style.visibility = 'visible'; return; }
+  FX.cut(S[i], S[i + 1], t, { ...K[i], at: 1 + i * 1.8, dur: 0.8 });
+}
+seek(0);
+</script></body></html>

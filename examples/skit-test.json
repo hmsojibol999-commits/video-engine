@@ -1,0 +1,20 @@
+{
+  "html_file": "examples/skit-test.html",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "engine": "edge",
+  "voice": "en-US-AriaNeural",
+  "music": "funny",
+  "music_volume": 0.15,
+  "voiceover": [
+    {"text": "Dad! I cleaned my whole room by myself!", "speaker": "boy", "style": "happy", "start": 0.8},
+    {"text": "Wow. Really? Even under the bed?", "speaker": "man", "style": "funny", "pause": 0.25},
+    {"text": "Yes! Everything is in the closet!", "speaker": "boy", "style": "happy", "pause": 0.2},
+    {"text": "Everything.", "speaker": "man", "style": "serious", "pause": 0.5},
+    {"text": "Yes. Please do not open the door.", "speaker": "boy", "style": "scared:0.6", "pause": 0.5},
+    {"text": "Is that why the door is shaking?", "speaker": "man", "style": "funny", "pause": 0.3},
+    {"text": "That is just the wind.", "speaker": "boy", "style": "scared:0.6", "pause": 0.4},
+    {"text": "Son, the window is closed.", "speaker": "man", "style": "tired", "pause": 0.9}
+  ]
+}

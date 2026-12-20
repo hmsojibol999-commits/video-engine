@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>acceptance skit: the closet</title>
+<style>
+body{margin:0;background:#05060f;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,'Noto Sans',sans-serif}
+.fill{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.p{position:absolute;width:560px;height:740px;top:590px}
+#cap{position:absolute;left:80px;width:920px;top:1360px;height:240px}
+.cl{position:absolute;left:0;top:0;width:920px;text-align:center;font:800 70px/1.22 Inter,'Noto Sans',sans-serif;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+.cl span{display:inline-block;margin:0 .14em}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-characters.js"></script>
+<script src="lib/fx-world.js"></script>
+<script src="lib/fx-camera.js"></script>
+<script>
+const DURATION = 26;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ramp = (t, at, dur) => clamp((t - at) / dur);
+const V = (window.VOICE && window.VOICE.length >= 8) ? window.VOICE : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ start: 1 + i * 2.8, end: 3 + i * 2.8, text: '', words: [] }));
+const S = (i) => V[i].start, E = (i) => V[i].end;
+const BOY = [0, 2, 4, 6], DAD = [1, 3, 5, 7];
+const COL = { boy: '#ffd166', dad: '#8ecaff' };
+
+// layers: happy grade > camera > world, closet, boy, dad
+const gH = document.createElement('div'); gH.className = 'fill'; document.body.appendChild(gH);
+const cam = document.createElement('div'); cam.className = 'fill'; gH.appendChild(cam);
+const world = document.createElement('div'); world.className = 'fill'; cam.appendChild(world);
+// closet on the far left: body + a door that shakes
+const closet = document.createElement('div'); closet.style.cssText = 'position:absolute;left:30px;top:760px;width:250px;height:550px;background:#5a3a1e;border-radius:10px 10px 0 0;box-shadow:inset 0 0 0 8px #3f2813';
+cam.appendChild(closet);
+const door = document.createElement('div'); door.id = 'door'; door.style.cssText = 'position:absolute;left:14px;top:14px;width:222px;height:522px;background:linear-gradient(90deg,#b8803f,#a56f33);border-radius:6px;transform-origin:50% 100%;box-shadow:inset 0 0 0 6px #8b5a2b';
+door.innerHTML = '<div style="position:absolute;left:50%;top:0;width:6px;height:100%;background:#6f4520"></div><div style="position:absolute;left:78px;top:262px;width:20px;height:20px;border-radius:50%;background:#ffd24a"></div><div style="position:absolute;left:128px;top:262px;width:20px;height:20px;border-radius:50%;background:#ffd24a"></div>';
+closet.appendChild(door);
+const boy = document.createElement('div'); boy.id = 'boy'; boy.className = 'p'; boy.style.left = '190px'; cam.appendChild(boy);
+const dad = document.createElement('div'); dad.id = 'dad'; dad.className = 'p'; dad.style.left = '520px'; cam.appendChild(dad);
+const fade = document.createElement('div'); fade.className = 'fill'; fade.style.cssText += ';background:#000;opacity:0;pointer-events:none'; document.body.appendChild(fade);
+
+// captions: each word shows at its spoken time, colour per speaker
+const cap = document.createElement('div'); cap.id = 'cap'; document.body.appendChild(cap);
+const lines = V.map((v, i) => {
+  const d = document.createElement('div'); d.className = 'cl'; d.style.display = 'none'; d.style.color = BOY.includes(i) ? COL.boy : COL.dad;
+  const ws = (v.words && v.words.length ? v.words : v.text.split(' ').map((w, k) => ({ text: w, start: v.start + k * 0.3, end: v.start + k * 0.3 + 0.25 })));
+  const spans = ws.map((w) => { const s = document.createElement('span'); s.textContent = w.text; d.appendChild(s); return { s, at: w.start }; });
+  cap.appendChild(d);
+  return { d, spans };
+});
+const words = (idx) => { const o = []; idx.forEach((i) => (V[i].words || []).forEach((w) => o.push([w.start, w.end, w.text]))); return o; };
+
+const boyKeys = [
+  { t: 0, pose: 'idle', expr: 'happy', look: '#dad' },
+  { t: S(0), pose: 'cheer', expr: 'happy', look: '#dad' },
+  { t: E(0) + 0.1, pose: 'idle', expr: 'happy', look: '#dad' },
+  { t: S(2), pose: 'talk', expr: 'proud', look: '#dad' },
+  { t: E(2) + 0.1, pose: 'idle', expr: 'proud', look: '#dad' },
+  { t: S(4), pose: 'talk', expr: 'scared', look: '#door' },
+  { t: S(5), pose: 'idle', expr: 'shy', look: '#door' },
+  { t: S(6), pose: 'shrug', expr: 'shy', look: '#dad' },
+  { t: S(7), pose: 'idle', expr: 'shy', look: '#door' },
+];
+const dadKeys = [
+  { t: 0, pose: 'idle', expr: 'neutral', look: '#boy' },
+  { t: S(1), pose: 'talk', expr: 'surprised', look: '#boy' },
+  { t: E(1) + 0.1, pose: 'idle', expr: 'neutral', look: '#boy' },
+  { t: S(3), pose: 'hips', expr: 'neutral', look: '#boy' },
+  { t: S(4), pose: 'hips', expr: 'neutral', look: '#door' },
+  { t: S(5), pose: 'point', expr: 'surprised', look: '#door' },
+  { t: E(5) + 0.2, pose: 'hips', expr: 'neutral', look: '#boy' },
+  { t: S(7), pose: 'idle', expr: 'tired', look: '#boy' },
+  { t: E(7) + 0.3, pose: 'facepalm', expr: 'tired', look: 0 },
+];
+
+window.SFX = [
+  { at: S(2) + 0.1, name: 'pop', volume: 0.3 },
+  { at: S(4) + 0.4, name: 'wrong', volume: 0.25 },
+  { at: E(7) + 0.25, name: 'wrong', volume: 0.4 },
+];
+
+// camera: calm, then one quick push on the punchline
+const CAMO = { hand: 0.1, moments: [{ at: S(7) - 0.1, dur: 0.7, to: 1.25, x: 72, y: 46, kind: 'out' }] };
+
+function seek(t) {
+  FX.world(world, t, { place: 'room', time: 'day' });
+  // the door starts to shake after 'do not open the door', stronger at 'wind'
+  const sh = ramp(t, S(4) + 0.6, 0.6) * (1 + ramp(t, S(6) - 0.2, 0.5));
+  door.style.transform = `translateX(${(Math.sin(t * 47) * 4 * sh).toFixed(2)}px) rotate(${(Math.sin(t * 61) * 1.4 * sh).toFixed(2)}deg)`;
+  FX.character(boy, t, { who: 'boy', age: 'child', pop: 0, words: words(BOY), keys: boyKeys });
+  FX.character(dad, t, { who: 'man', flip: true, pop: 0, words: words(DAD), keys: dadKeys });
+  FX.grade(gH, t, { look: 'happy', at: 0, dur: 0.01, amount: 0.6 });
+  FX.cam(cam, t, CAMO);
+  lines.forEach((l, i) => {
+    const on = t >= V[i].start - 0.05 && t <= V[i].end + 0.5;
+    l.d.style.display = on ? 'block' : 'none';
+    if (on) {
+      l.spans.forEach((w) => { w.s.style.opacity = String(ramp(t, w.at, 0.1)); });
+      l.d.style.opacity = String(1 - ramp(t, V[i].end + 0.15, 0.35));
+    }
+  });
+  fade.style.opacity = String(ramp(t, DURATION - 1, 0.9));
+}
+seek(0);
+</script></body></html>

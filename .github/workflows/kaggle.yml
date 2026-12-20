@@ -1,0 +1,74 @@
+name: Kaggle
+run-name: Kaggle ${{ inputs.action }} ${{ inputs.job_id }}
+
+# Started by the MCP tool kaggle. Needs repository secrets KAGGLE_API_TOKEN and KAGGLE_USERNAME.
+# The user script runs on Kaggle, not here.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      action:
+        description: quota, run or status
+        required: true
+        type: string
+      script:
+        required: false
+        type: string
+      ref:
+        required: false
+        default: dev
+        type: string
+      gpu:
+        required: false
+        default: "false"
+        type: string
+      slug:
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  kaggle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: site
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q "kaggle>=2.2.1" six
+      - name: Run the Kaggle action
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          ACTION: ${{ inputs.action }}
+          SCRIPT: ${{ inputs.script }}
+          SITE_DIR: site
+          GPU: ${{ inputs.gpu }}
+          SLUG: ${{ inputs.slug }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: python scripts/kaggle_job.py
+      - name: Publish the result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          set -euo pipefail
+          [[ "$JOB_ID" =~ ^[a-f0-9]{32}$ ]] || exit 1
+          [ -f out/report.txt ] || { mkdir -p out; echo "ok=False: the job failed before Kaggle was called" > out/report.txt; }
+          gh release list --limit 100 --json tagName,createdAt --jq '.[] | select(.tagName | startswith("kaggle-")) | select(.createdAt < (now - 86400 | todate)) | .tagName' | xargs -r -n1 gh release delete --cleanup-tag -y
+          shopt -s nullglob
+          gh release create "kaggle-$JOB_ID" out/assets/* --prerelease --title "Kaggle $JOB_ID" --notes-file out/report.txt --target "$GITHUB_SHA"

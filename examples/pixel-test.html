@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1a1830}</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-pixel.js"></script>
+<script>
+const DURATION = 4;
+const a = FX.canvas(1), b = FX.canvas(2), c = FX.canvas(3);
+function seek(t) {
+  FX.pixel(a, t, { name: "confetti", at: 0, x: 540, y: 1700, scale: 5 });
+  FX.pixel(b, t, { name: "pow", at: 0.6, x: 540, y: 500, scale: 5 });
+  FX.pixel(c, t, { name: "poof", at: 0.6, x: 540, y: 1100, scale: 6 });
+}
+seek(0);
+</script></body></html>

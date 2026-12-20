@@ -1,0 +1,110 @@
+name: Edit media
+run-name: Edit ${{ inputs.mode }} ${{ inputs.job_id }}
+
+# Runs the editing engine on a user's PRIVATE media draft (project video-editor-engine).
+# Results go back into the same draft (scripts/edit_job.py). The log shows no media content: logs of this repo are public.
+# Called by the MCP tool / gh_run_workflow, or by edit-media-test.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 32 hex characters
+        required: true
+        type: string
+      mode:
+        description: probe, transcribe, render, import or share
+        required: true
+        type: string
+      media_id:
+        description: media-... id printed by termux_upload.sh
+        required: true
+        type: string
+      payload:
+        description: JSON for the mode (see scripts/edit_job.py). No secrets.
+        required: false
+        default: "{}"
+        type: string
+      ref:
+        description: Branch with the scripts
+        required: false
+        default: main
+        type: string
+  workflow_call:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      mode:
+        required: true
+        type: string
+      media_id:
+        required: true
+        type: string
+      payload:
+        required: false
+        default: "{}"
+        type: string
+      ref:
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  image:
+    name: Check render image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+      image: ${{ steps.check.outputs.image }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_REF: ${{ inputs.ref }}
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          TAG=latest; [ "$ENGINE_REF" = main ] || TAG=dev
+          IMAGE="ghcr.io/$OWNER/docuvideo-render:$TAG"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin > /dev/null 2>&1 || true
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+  edit:
+    name: Edit (${{ inputs.mode }})
+    needs: image
+    container: ${{ needs.image.outputs.ok == 'true' && fromJSON(format('{{"image":"{0}","credentials":{{"username":"{1}","password":"{2}"}}}}', needs.image.outputs.image, github.actor, github.token)) || null }}
+    env:
+      PREBUILT: ${{ needs.image.outputs.ok }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-render
+        with:
+          ffmpeg: "true"
+          browser: ${{ inputs.mode == 'render' && 'true' || 'false' }}
+      - name: Install Drive download
+        if: ${{ inputs.mode == 'import' }}
+        run: pip install -q gdown
+      - name: Install transcription package
+        if: ${{ inputs.mode == 'transcribe' }}
+        run: pip install -q faster-whisper
+      - name: Install background removal
+        if: ${{ inputs.mode == 'render' && contains(inputs.payload, '"parallax"') }}
+        run: pip install -q "rembg[cpu]"
+      - name: Run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          MEDIA_ID: ${{ inputs.media_id }}
+          JOB_ID: ${{ inputs.job_id }}
+          PAYLOAD: ${{ inputs.payload }}
+        run: python scripts/edit_job.py

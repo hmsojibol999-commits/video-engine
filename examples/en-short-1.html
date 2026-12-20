@@ -1,0 +1,146 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b1626;font-family:Inter,'Noto Sans',sans-serif;color:#f4efe6}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;z-index:5}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head>
+<body><div id="stage"></div>
+<script>
+/* english-short-1: 3 common mistakes of Bangla speakers. 1080x1920. Voice lines (render_html voiceover, in order):
+0 Stop! Bangla speakers make these three mistakes.
+1 Number one. I am agree.      2 No! Say: I agree.
+3 Number two. Open the light.  4 No! Say: Turn on the light.
+5 Number three. Discuss about it. 6 No! Say: Discuss it.
+7 Follow for more English. */
+const L = VOICE;
+const C = { paper: '#f4efe6', red: '#ff5a5f', green: '#3ddc97', gold: '#ffd166', mute: '#6f86a6' };
+const FH = "Montserrat,'Noto Sans',sans-serif", FB = "Inter,'Noto Sans',sans-serif";
+const DURATION = L[L.length - 1].end + 1.2;
+const stage = document.getElementById('stage');
+function mk(tag, css, parent, html) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html !== undefined) e.innerHTML = html; (parent || stage).appendChild(e); return e; }
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const W = (i, k) => (L[i].words[k] || { start: L[i].start + k * 0.3, end: L[i].start + k * 0.3 + 0.3 });
+const tail = (i, n) => { const w = L[i].words; return Array.from({ length: n }, (_, k) => w[w.length - n + k] || { start: L[i].end - 0.3 * (n - k), end: L[i].end }); };
+
+/* scene times come from the voice lines */
+const T = { hook: [0, L[1].start], p: [[L[1].start, L[3].start], [L[3].start, L[5].start], [L[5].start, L[7].start]], outro: [L[7].start, DURATION] };
+
+/* backgrounds: one canvas per scene, five different looks */
+const bgs = [
+  { c: FX.canvas(1), at: T.hook[0], end: T.hook[1], o: { style: 'aurora', base: '#0b1626', colors: ['#ff5a5f', '#7b2cbf', '#ffd166'] } },
+  { c: FX.canvas(1), at: T.p[0][0], end: T.p[0][1], o: { style: 'grid', base: '#0b1626', colors: ['#24456f'] } },
+  { c: FX.canvas(1), at: T.p[1][0], end: T.p[1][1], o: { style: 'bokeh', base: '#101a2e', colors: ['#3ddc97', '#ffd166', '#118ab2'] } },
+  { c: FX.canvas(1), at: T.p[2][0], end: T.p[2][1], o: { style: 'aurora', base: '#0a1a1f', colors: ['#3ddc97', '#118ab2', '#073b4c'] } },
+  { c: FX.canvas(1), at: T.outro[0], end: T.outro[1], o: { style: 'bokeh', base: '#0b1626', colors: ['#ffd166', '#ff5a5f', '#3ddc97'] } }
+];
+const scenes = [];
+function mkScene(at, end) { const el = mk('div', '', stage); el.className = 'scene'; const s = { el, at, end }; scenes.push(s); return s; }
+
+/* word-by-word reveal timed from VOICE */
+const reveals = [];
+function wordSpan(parent, text, start, css) { const e = mk('span', 'display:inline-block;white-space:pre;' + (css || ''), parent, text); reveals.push({ el: e, t0: start }); return e; }
+function doReveals(t) { for (const r of reveals) { const p = FX.p(t, r.t0, 0.3, 'back'); const q = Math.min(p, 1); r.el.style.opacity = clamp(p * 2.5); r.el.style.transform = 'translateY(' + ((1 - q) * 46) + 'px) scale(' + (0.88 + 0.12 * q) + ')'; } }
+
+/* ---------- scene 0: hook ---------- */
+const sHook = mkScene(T.hook[0], T.hook[1]);
+const hookBox = mk('div', 'position:absolute;left:80px;top:560px;width:920px;font-family:' + FH + ';font-weight:900;line-height:1.04', sHook.el);
+const hookRows = [[['Stop!', 'font-size:230px;color:' + C.red]], [['Bangla', 'font-size:112px'], ['speakers', 'font-size:112px'], ['make', 'font-size:112px']], [['these', 'font-size:112px'], ['three', 'font-size:112px;color:' + C.gold], ['mistakes.', 'font-size:112px']]];
+let hk = 0;
+const hookStop = [];
+for (const row of hookRows) { const r = mk('div', 'display:block;margin-bottom:14px', hookBox); for (const [txt, css] of row) { const w = W(0, hk++); const sp = wordSpan(r, txt + ' ', w.start, css + ';margin-right:6px'); if (txt === 'Stop!') hookStop.push(sp); } }
+const hookWrap = hookBox;
+
+/* ---------- scenes 1-3: mistake pairs ---------- */
+const PAIRS = [
+  { a: 1, b: 2, label: 'NUMBER ONE', wrong: 'I am agree', right: 'I agree', wFrom: 'up', rFrom: 'down', mark: false, g: { wl: 90, wt: 520, ww: 900, wr: 0, rl: 90, rt: 1010, rw: 900, rr: 0, ws: 100, rs: 140 } },
+  { a: 3, b: 4, label: 'NUMBER TWO', wrong: 'Open the light', right: 'Turn on the light', wFrom: 'left', rFrom: 'right', mark: false, g: { wl: 50, wt: 560, ww: 860, wr: -3, rl: 170, rt: 1060, rw: 860, rr: 2, ws: 104, rs: 124 } },
+  { a: 5, b: 6, label: 'NUMBER THREE', wrong: 'Discuss about it', right: 'Discuss it', wFrom: 'zoom', rFrom: 'pop', mark: true, g: { wl: 90, wt: 480, ww: 800, wr: 0, rl: 60, rt: 960, rw: 960, rr: 0, ws: 96, rs: 150 } }
+];
+const pairObjs = PAIRS.map((P, idx) => {
+  const sc = mkScene(T.p[idx][0], T.p[idx][1]);
+  const lab = mk('div', 'position:absolute;left:80px;top:250px;font-family:' + FH + ';font-weight:800;font-size:72px;letter-spacing:8px;color:' + C.gold, sc.el, P.label);
+  const card = (col, tint, left, top, width, rot, icon) => {
+    const wrap = mk('div', 'position:absolute;left:' + left + 'px;top:' + top + 'px;width:' + width + 'px;transform:rotate(' + rot + 'deg)', sc.el);
+    const inner = mk('div', 'box-sizing:border-box;display:flex;align-items:center;gap:28px;padding:44px 48px;border:6px solid ' + col + ';border-radius:40px;background:' + tint, wrap);
+    const ic = mk('div', 'flex:none;width:92px;height:92px', inner, FX.icon(icon, { size: 92, color: col, stroke: 7 }));
+    const txt = mk('div', 'position:relative;font-family:' + FH + ';font-weight:800;line-height:1.1;flex:1', inner);
+    return { wrap, inner, ic, txt };
+  };
+  const wc = card(C.red, 'rgba(255,90,95,.12)', P.g.wl, P.g.wt, P.g.ww, P.g.wr, 'x');
+  const rc = card(C.green, 'rgba(61,220,151,.14)', P.g.rl, P.g.rt, P.g.rw, P.g.rr, 'check');
+  wc.txt.style.fontSize = P.g.ws + 'px'; rc.txt.style.fontSize = P.g.rs + 'px';
+  const wWords = P.wrong.split(' '), rWords = P.right.split(' ');
+  const wt = tail(P.a, wWords.length), rt = tail(P.b, rWords.length);
+  const wTxt = mk('span', 'position:relative;display:inline-block', wc.txt);
+  wWords.forEach((w, k) => wordSpan(wTxt, w + (k < wWords.length - 1 ? ' ' : ''), wt[k].start, ''));
+  const rTxt = mk('span', 'position:relative;display:inline-block;color:' + C.green, rc.txt);
+  rWords.forEach((w, k) => wordSpan(rTxt, w + (k < rWords.length - 1 ? ' ' : ''), rt[k].start, ''));
+  const tLab = W(P.a, 0).start, tW = Math.min(L[P.a].start + 0.5, wt[0].start - 0.12), tNo = W(P.b, 0).start, tR = Math.min(W(P.b, 1).start - 0.1, rt[0].start - 0.12);
+  /* sounds: every motion gets one */
+  FX.sfx(sc.at - 0.04, 'whoosh', 0.22);
+  FX.sfx(tLab, 'slide', 0.2);
+  FX.sfx(tW, 'slide', 0.25); FX.sfx(tW + 0.1, 'pop', 0.18);
+  FX.sfx(tNo, 'wrong', 0.3); FX.sfx(tNo + 0.1, 'strike', 0.3);
+  FX.sfx(tR, 'slide', 0.25); FX.sfx(tR + 0.18, 'correct', 0.3);
+  if (P.mark) FX.sfx(rt[0].start + 0.5, 'highlight', 0.25);
+  return { P, sc, lab, wc, rc, wTxt, rTxt, tLab, tW, tNo, tR, rIconNodes: Array.from(rc.ic.querySelectorAll('path,line,polyline,circle')), wIconNodes: Array.from(wc.ic.querySelectorAll('path,line,polyline,circle')), rStart: rt[0].start };
+});
+
+/* ---------- scene 4: outro ---------- */
+const sOut = mkScene(T.outro[0], T.outro[1]);
+const bell = mk('div', 'position:absolute;left:0;top:470px;width:1080px;text-align:center', sOut.el, FX.icon('bell', { size: 230, color: C.gold, stroke: 5 }));
+const outBox = mk('div', 'position:absolute;left:60px;top:800px;width:960px;text-align:center;font-family:' + FH + ';font-weight:900;line-height:1.08', sOut.el);
+const outRows = [[['Follow', 'font-size:170px;color:' + C.gold]], [['for', 'font-size:120px'], ['more', 'font-size:120px']], [['English.', 'font-size:170px;color:' + C.green]]];
+let ok = 0; let engSpan = null;
+for (const row of outRows) { const r = mk('div', 'display:block;margin-bottom:12px', outBox); for (const [txt, css] of row) { const w = W(7, ok++); const sp = wordSpan(r, txt + ' ', w.start, css); if (txt === 'English.') engSpan = sp; } }
+const confCanvas = FX.canvas(8);
+
+/* ---------- captions: lower third, own karaoke from VOICE word times ---------- */
+const caps = L.map((line, i) => {
+  const el = mk('div', 'position:absolute;left:70px;top:1560px;width:940px;text-align:center;font-family:' + FB + ';font-weight:800;font-size:58px;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.55)', stage);
+  const items = line.words.map((w, k) => { const s = mk('span', 'display:inline-block;margin:0 8px;color:' + C.mute, el, w.text); const nx = line.words[k + 1]; return { el: s, s: w.start, e: nx ? nx.start : line.end }; });
+  return { el, items, at: line.start - 0.05, end: line.end + 0.3 };
+});
+
+/* ---------- sounds that are not tied to a pair ---------- */
+FX.sfx(W(0, 0).start, 'impact', 0.35);
+FX.sfx(W(0, 0).start + 0.12, 'swoosh_up', 0.2);
+FX.sfx(T.outro[0] - 0.04, 'whoosh', 0.22);
+FX.sfx(W(7, 0).start, 'pop', 0.25);
+FX.sfx(W(7, 3).start, 'tada', 0.22);
+
+const fin = FX.canvas(50);
+
+function seek(t) {
+  bgs.forEach((b) => { FX.scene(b.c, t, { at: b.at, end: b.end, fade: 0.2 }); FX.background(b.c, t, b.o); });
+  scenes.forEach((s) => FX.scene(s.el, t, { at: s.at, end: s.end, fade: 0.2 }));
+  doReveals(t);
+  /* hook: slam on Stop! */
+  FX.quake(hookWrap, t, { at: W(0, 0).start, dur: 0.35, power: 10, rot: 1 });
+  /* pairs */
+  for (const o of pairObjs) {
+    const P = o.P;
+    FX.show(o.lab, t, { at: o.tLab, dur: 0.4, from: 'left', dist: 90 });
+    FX.show(o.wc.wrap, t, { at: o.tW, dur: 0.45, from: P.wFrom, dist: 140 });
+    o.wIconNodes.forEach((n) => FX.draw(n, t, { at: o.tW + 0.15, dur: 0.4 }));
+    FX.strike(o.wTxt, t, { at: o.tNo + 0.1, dur: 0.35, color: C.red });
+    const dim = FX.p(t, o.tNo, 0.3, 'out');
+    o.wTxt.style.opacity = 1 - 0.5 * dim;
+    FX.show(o.rc.wrap, t, { at: o.tR, dur: 0.45, from: P.rFrom, dist: 140 });
+    o.rIconNodes.forEach((n) => FX.draw(n, t, { at: o.tR + 0.2, dur: 0.4 }));
+    if (P.mark) FX.mark(o.rTxt, t, { at: o.rStart + 0.5, dur: 0.5, color: 'rgba(255,209,102,.35)' });
+  }
+  /* outro */
+  FX.show(bell, t, { at: W(7, 0).start, dur: 0.5, from: 'pop' });
+  FX.shake(bell, t, { at: W(7, 0).start + 0.5, dur: 0.5, power: 4 });
+  FX.confetti(confCanvas, t, { at: W(7, 3).start, x: 540, y: 1000, count: 120 });
+  /* captions */
+  caps.forEach((c) => {
+    FX.scene(c.el, t, { at: c.at, end: c.end, fade: 0.12 });
+    c.items.forEach((it) => { const on = t >= it.s, cur = on && t < it.e; it.el.style.color = cur ? C.gold : on ? C.paper : C.mute; it.el.style.transform = 'none'; });
+  });
+  FX.finish(fin, t, { grain: 0.04, vignette: 0.4 });
+}
+</script></body></html>

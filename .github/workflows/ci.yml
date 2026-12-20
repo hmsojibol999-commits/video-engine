@@ -1,0 +1,45 @@
+name: CI
+run-name: CI ${{ github.ref_name }}
+
+# Checks every push to dev and every pull request into main.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npx wrangler deploy --dry-run
+
+  python:
+    name: Python tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q numpy pyyaml pillow playwright
+      - name: Pure python tests (no ffmpeg, no browser)
+        run: |
+          for t in asset_manifest audio_qc design_check download_guard ear_naturalness ear_report evidence fill frame_picker layout_scan manifest_check mood_music preflight release_notes script_check sfx_comedy sfx_emotion sensors shot_voice smoothness sound_presets storyboard style_fx voice_helpers; do
+            echo "== $t"; python3 scripts/test_$t.py || exit 1
+          done

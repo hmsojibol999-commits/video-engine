@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>characters test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif}
+.c{position:absolute;width:500px;height:760px}
+.bub{position:absolute;width:480px;height:260px}
+.t{position:absolute;color:#fff;font:700 36px Inter,sans-serif}
+</style></head><body>
+<div class="bub" id="ba" style="left:30px;top:110px"></div>
+<div class="bub" id="bb" style="left:570px;top:110px"></div>
+<div class="c" id="a" style="left:30px;top:370px"></div>
+<div class="c" id="b" style="left:550px;top:370px"></div>
+<div class="c" id="c" style="left:30px;top:1130px"></div>
+<div class="c" id="d" style="left:550px;top:1130px"></div>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-characters.js"></script>
+<script src="lib/fx-bubble.js"></script>
+<script>
+const DURATION = 8;
+const $ = (id) => document.getElementById(id);
+function seek(t) {
+  FX.bubble($('ba'), t, "Let's discuss [[about]] the problem.", { at: 0.4, wps: 2.6, mark: 'x', markAt: 3.2 });
+  FX.bubble($('bb'), t, "Let's discuss the problem.", { at: 1.0, wps: 2.6, side: 'right', mark: 'tick', markAt: 4 });
+  FX.character($('a'), t, { who: 'boy',   keys: [{ t: 0, pose: 'talk', expr: 'happy' }, { t: 4, pose: 'point', expr: 'surprised' }], talk: [[0.5, 3.5]] });
+  FX.character($('b'), t, { who: 'girl',  keys: [{ t: 0, pose: 'explain', expr: 'neutral' }, { t: 4, pose: 'wave', expr: 'happy' }], talk: [[1, 3.5]], at: 0.3 });
+  FX.character($('c'), t, { who: 'man',   keys: [{ t: 0, pose: 'hips', expr: 'angry' }, { t: 4, pose: 'cheer', expr: 'happy' }], flip: true });
+  FX.character($('d'), t, { who: 'woman', keys: [{ t: 0, pose: 'shrug', expr: 'sad' }, { t: 4, pose: 'think', expr: 'neutral' }] });
+}
+seek(0);
+</script></body></html>

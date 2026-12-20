@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><!-- VOICEOVER (engine chatterbox):
+1 Meet Claude, an A.I. made by Anthropic.
+2 I can write, code, analyze, and create.
+3 Claude Fable 5.2. Built for the hardest reasoning.
+4 Claude Opus 5.5. A powerhouse for long coding and knowledge work.
+5 Claude Sonnet 5.5. The best mix of speed and intelligence.
+6 Claude Haiku 5.5. The fastest of the family.
+7 Each one can work with up to one million tokens.
+8 And Mythos 5.2, only for verified organizations.
+9 Claude. Think bigger.
+--><style>
+body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#12101f;font-family:Sora,sans-serif;color:#fff}
+canvas,#bg{position:absolute;inset:0}
+.s{position:absolute;inset:0}
+.orb{position:absolute;left:340px;top:330px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#1a1430 100%);box-shadow:0 0 120px var(--c)}
+.eye{position:absolute;top:170px;width:38px;height:62px;border-radius:19px;background:#1a1430}
+.name{position:absolute;top:860px;width:100%;text-align:center;font:800 130px Montserrat,sans-serif}
+.bars{position:absolute;left:250px;top:1070px;display:flex;gap:28px}
+.bars i{width:120px;height:44px;border-radius:22px;background:#ffffff22}
+.cap{position:absolute;left:80px;right:80px;top:1280px;text-align:center;font-size:66px;font-weight:700;line-height:1.3}
+</style></head><body><canvas id="bg" width="1080" height="1920"></canvas><div id="root"></div><script>
+const V=VOICE,DURATION=V.at(-1).end+1.5;
+const C=['#ff9d5c','#ff9d5c','#c38bff','#5cc8ff','#ff8a65','#5ce6a8','#ffd166','#ff5c7a','#ff9d5c'];
+const N=['Claude','','Fable 5.2','Opus 5.5','Sonnet 5.5','Haiku 5.5','1M','Mythos 5.2','Claude'];
+const P=[0,0,4,3,2,1,0,0,0];
+const root=document.getElementById('root');
+const S=V.map((v,i)=>{const d=document.createElement('div');d.className='s';d.style.setProperty('--c',C[i]);
+d.innerHTML='<div class="orb"><div class="eye" style="left:125px"></div><div class="eye" style="right:125px"></div></div><div class="name">'+(i==6?'':N[i])+'</div>'+(i==6?'<div class="name">1,000,000</div>':'')+(P[i]?'<div class="bars">'+'<i></i>'.repeat(4)+'</div>':'')+'<div class="cap"></div>';
+root.appendChild(d);const at=i?v.start-.15:0;FX.sfx(at,'whoosh',.25);FX.sfx(v.start,'pop',.25);
+for(let k=0;k<P[i];k++)FX.sfx(v.start+.5+k*.15,'tick',.2);return{d,at}});
+FX.sfx(V[8].start,'chime',.3);
+const bg=document.getElementById('bg');
+function seek(t){FX.background(bg,t,{style:'bokeh',base:'#12101f',colors:['#3b2a6b','#6b2a4f','#1f4a6b']});
+S.forEach((s,i)=>{const end=i<S.length-1?S[i+1].at:DURATION,on=t>=s.at&&t<end;s.d.style.display=on?'':'none';if(!on)return;
+const v=V[i],k=FX.p(t,s.at,.5,'back'),orb=s.d.querySelector('.orb');
+orb.style.transform='translateY('+Math.sin(t*2.2)*18+'px) scale('+(.6+.4*k)+')';
+s.d.querySelectorAll('.eye').forEach(e=>e.style.transform='scaleY('+((t%3.1)<.14?.12:1)+')');
+s.d.querySelectorAll('.name').forEach(n=>{n.style.opacity=FX.p(t,v.start,.4);n.style.transform='translateY('+(1-FX.p(t,v.start,.5,'back'))*60+'px)'});
+s.d.querySelectorAll('.bars i').forEach((b,j)=>{if(j<P[i]&&t>=v.start+.5+j*.15){b.style.background=C[i];b.style.boxShadow='0 0 30px '+C[i]}else{b.style.background='#ffffff22';b.style.boxShadow='none'}});
+FX.captions(s.d.querySelector('.cap'),t,i,{color:C[i]})})}
+</script></body></html>

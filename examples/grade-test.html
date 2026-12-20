@@ -1,0 +1,54 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>grade + timewarp test</title>
+<style>
+body{margin:0;background:#14172b;overflow:hidden;width:1080px;height:1920px;position:relative;font-family:Inter,sans-serif}
+.f{position:absolute;width:330px;height:587px;overflow:hidden;background:#000}
+.g{position:absolute;inset:0}
+.t{position:absolute;width:330px;text-align:center;color:#fff;font:700 20px Inter,sans-serif}
+.a{position:absolute}
+</style></head><body>
+<script src="lib/toolbox.js"></script>
+<script src="lib/fx-time.js"></script>
+<script>
+const DURATION = 8;
+// one little colourful scene (sky, hills, person with red coat, colour swatches) so every look shows on skin, green, red and white
+function scene() {
+  const a = 'position:absolute;';
+  return `<div style="${a}inset:0;background:linear-gradient(#7ec8ff,#ffe9b0)"></div>` +
+    `<div style="${a}left:62%;top:10%;width:60px;height:60px;border-radius:50%;background:#fff3b0"></div>` +
+    `<div style="${a}left:-25%;width:95%;height:30%;bottom:8%;background:#4fae6a;border-radius:50%"></div>` +
+    `<div style="${a}left:40%;width:90%;height:26%;bottom:6%;background:#3f9a5a;border-radius:50%"></div>` +
+    `<div style="${a}left:0;right:0;bottom:0;height:20%;background:#2d7a46"></div>` +
+    `<div style="${a}left:calc(50% - 28px);top:30%;width:56px;height:56px;border-radius:50%;background:#ffcf9f"></div>` +
+    `<div style="${a}left:calc(50% - 36px);top:calc(30% + 56px);width:72px;height:150px;border-radius:24px;background:#e5484d"></div>` +
+    ['#ff2d95', '#2d7bff', '#ffd400', '#ffffff'].map((c, i) => `<div style="${a}left:${14 + i * 30}px;top:14px;width:24px;height:24px;background:${c}"></div>`).join('');
+}
+function frame(x, y) { const f = document.createElement('div'); f.className = 'f'; f.style.left = x + 'px'; f.style.top = y + 'px'; document.body.appendChild(f); return f; }
+function label(x, y, s) { const l = document.createElement('div'); l.className = 't'; l.style.left = x + 'px'; l.style.top = (y + 592) + 'px'; l.textContent = s; document.body.appendChild(l); }
+
+const looks = ['faded', 'sad', 'tense', 'happy', 'romantic'];
+// timewarp cell: a dot runs left to right with the scene clock s; slow-mo 2-4 s (recovers over 1.5 s), freeze 6-7 s
+const SEGS = [{ at: 2, dur: 2, rate: 0.25, recover: 1.5 }, { at: 6, dur: 1, rate: 0 }];
+const items = looks.map((look, n) => {
+  const col = n % 3, row = Math.floor(n / 3), x = 20 + col * 352, y = 10 + row * 630;
+  const f = frame(x, y); label(x, y, look + ' (grade ramps 1-2 s)');
+  const g = document.createElement('div'); g.className = 'g'; g.innerHTML = scene(); f.appendChild(g);
+  return { g, look };
+});
+// 6th cell
+{
+  const x = 20 + 2 * 352, y = 10 + 630;
+  const f = frame(x, y); label(x, y, 'timewarp: slow 2-4 s, freeze 6-7 s');
+  f.style.background = '#1d2140';
+  f.innerHTML = '<div class="a" id="rail" style="left:15px;right:15px;top:300px;height:4px;background:#556"></div>' +
+    '<div class="a" id="dot" style="left:15px;top:286px;width:30px;height:30px;border-radius:50%;background:#ff2d95"></div>' +
+    '<div class="a" id="txt" style="left:0;width:330px;top:360px;text-align:center;color:#fff;font:700 22px Inter,sans-serif"></div>';
+}
+function seek(t) {
+  items.forEach((it) => FX.grade(it.g, t, { look: it.look, at: 1, dur: 1 }));
+  const s = FX.timewarp(t, SEGS);
+  document.getElementById('dot').style.left = (15 + (s / DURATION) * 270) + 'px';
+  document.getElementById('txt').textContent = 't ' + t.toFixed(2) + '  scene ' + s.toFixed(2) + '  x' + FX.timewarp.rate(t, SEGS);
+}
+seek(0);
+</script></body></html>
