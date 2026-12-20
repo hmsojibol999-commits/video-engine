@@ -1,0 +1,105 @@
+name: Screenshot
+run-name: Screenshot ${{ inputs.job_id }}
+
+# Started by the MCP tool screenshot. The page runs with read-only permissions; only publish can write.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      payload:
+        description: JSON request (url or path, size, wait). No secrets.
+        required: true
+        type: string
+      ref:
+        description: Branch that holds the HTML file
+        required: false
+        default: dev
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  image:
+    name: Check render image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+      image: ${{ steps.check.outputs.image }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          TAG=latest; [ "$GITHUB_REF_NAME" = main ] || TAG=dev
+          IMAGE="ghcr.io/$OWNER/docuvideo-render:$TAG"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin > /dev/null 2>&1 || true
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+  shot:
+    name: Shot
+    needs: image
+    container: ${{ needs.image.outputs.ok == 'true' && fromJSON(format('{{"image":"{0}","credentials":{{"username":"{1}","password":"{2}"}}}}', needs.image.outputs.image, github.actor, github.token)) || null }}
+    env:
+      PREBUILT: ${{ needs.image.outputs.ok }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          path: site
+          persist-credentials: false
+      - uses: ./.github/actions/setup-render
+        with:
+          ffmpeg: "false"
+          browser: "true"
+      - name: Take the screenshot
+        env:
+          SHOT_PAYLOAD: ${{ inputs.payload }}
+          SITE_DIR: site
+        run: |
+          mkdir -p out
+          python scripts/screenshot.py > out/log.txt 2>&1 || { tail -n 15 out/log.txt > out/report.txt; cat out/log.txt; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shot
+          path: |
+            out/shot.jpg
+            out/report.txt
+          retention-days: 1
+
+  publish:
+    name: Publish
+    needs: shot
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: shot
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          set -euo pipefail
+          [[ "$JOB_ID" =~ ^[a-f0-9]{32}$ ]] || exit 1
+          [ -f report.txt ] || echo "Screenshot failed before the page was opened. See the workflow run." > report.txt
+          gh release list --limit 100 --json tagName,createdAt --jq '.[] | select(.tagName | startswith("shot-")) | select(.createdAt < (now - 3600 | todate)) | .tagName' | xargs -r -n1 gh release delete --cleanup-tag -y
+          FILES=(); [ -f shot.jpg ] && FILES=(shot.jpg)
+          gh release create "shot-$JOB_ID" "${FILES[@]}" --prerelease --title "Screenshot $JOB_ID" --notes-file report.txt --target "$GITHUB_SHA"
